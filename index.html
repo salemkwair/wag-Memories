@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wag Memories</title>
+
+  <style>
+    :root {
+      --main: #630F80;
+      --dark: #330640;
+      --bg: #fff7fb;
+      --white: #ffffff;
+      --soft: #f4e7f8;
+      --text: #241829;
+      --muted: #7d6d82;
+      --danger: #b94146;
+      --shadow: 0 16px 36px rgba(99, 15, 128, .14);
+      --nav-height: 88px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffffff, #f4e7f8);
+      font-family: Tahoma, Arial, sans-serif;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: min(100%, 430px);
+      min-height: 100vh;
+      background: linear-gradient(#fff7fb, #ffffff);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    main {
+      height: 100vh;
+      overflow-y: auto;
+      padding: 14px 16px calc(var(--nav-height) + 28px);
+    }
+
+    button { font: inherit; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      margin: -14px -16px 14px;
+      padding: 12px 16px 10px;
+      background: rgba(255, 247, 251, .92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(99, 15, 128, .08);
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(99, 15, 128, .16);
+      border-radius: 50%;
+      background: #fff;
+      color: var(--main);
+      font-size: 22px;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .logo {
+      text-align: center;
+      line-height: .86;
+    }
+
+    .logo strong {
+      display: block;
+      font-family: Georgia, serif;
+      font-size: 46px;
+      color: var(--text);
+    }
+
+    .logo span {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .hero {
+      display: grid;
+      gap: 12px;
+      margin: 10px 0 22px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      color: var(--dark);
+      font-size: 27px;
+      line-height: 1.3;
+    }
+
+    .hero p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .couple-pill {
+      width: fit-content;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--main);
+      border: 1px solid rgba(99, 15, 128, .14);
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(99, 15, 128, .08);
+    }
+
+    .page {
+      display: none;
+      animation: fade .22s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--dark);
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--main);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .memory-card,
+    .event-card,
+    .friend-card,
+    .settings-card,
+    .profile-card {
+      background: var(--white);
+      border: 1px solid rgba(99, 15, 128, .12);
+      border-radius: 28px;
+      box-shadow: 0 12px 28px rgba(99, 15, 128, .09);
+    }
+
+    .memory-card {
+      padding: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .memory-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 214, 229, .8), transparent 24%),
+        radial-gradient(circle at 88% 84%, rgba(99, 15, 128, .14), transparent 26%);
+    }
+
+    .memory-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 12px;
+    }
+
+    .memory-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .memory-date { direction: ltr; }
+
+    .memory-title {
+      margin: 0;
+      color: var(--dark);
+      font-size: 21px;
+      line-height: 1.35;
+    }
+
+    .memory-text {
+      margin: 4px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .spotify-box {
+      min-height: 132px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--dark), var(--main));
+      color: white;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .album {
+      aspect-ratio: 1;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff, #ffd7e6);
+      display: grid;
+      place-items: center;
+      color: var(--main);
+      font-size: 34px;
+      font-weight: 900;
+      position: relative;
+    }
+
+    .album::after {
+      content: "";
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 13px solid rgba(99, 15, 128, .16);
+      position: absolute;
+    }
+
+    .song-info {
+      display: grid;
+      align-content: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .song-info h3 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .song-info p {
+      margin: 0;
+      color: rgba(255,255,255,.72);
+      font-weight: 700;
+    }
+
+    .song-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .play-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--main);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.14);
+    }
+
+    .video-box {
+      min-height: 218px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(99,15,128,.88), rgba(36,24,41,.92));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .video-box::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 18px;
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 12px, transparent 12px 24px),
+        linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,214,229,.22));
+    }
+
+    .video-play {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .video-play span {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: white;
+      color: var(--main);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      box-shadow: 0 14px 28px rgba(0,0,0,.22);
+    }
+
+    .photo-grid {
+      min-height: 260px;
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 10px;
+    }
+
+    .photo-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .photo {
+      min-height: 120px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #fff, #f3e5f7);
+      border: 1px solid rgba(99,15,128,.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .photo.big { min-height: 260px; }
+
+    .photo::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 15px;
+      background:
+        radial-gradient(circle at 30% 32%, rgba(99,15,128,.25) 0 18px, transparent 19px),
+        linear-gradient(145deg, rgba(99,15,128,.16), rgba(255,214,229,.76));
+    }
+
+    .photo::after {
+      content: attr(data-label);
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      color: var(--dark);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .event-card {
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .event-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--main), #ffd7e6);
+    }
+
+    .counter {
+      position: absolute;
+      top: 18px;
+      left: 14px;
+      width: 78px;
+      min-height: 78px;
+      border-radius: 22px;
+      background: var(--main);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 8px;
+      box-shadow: 0 12px 24px rgba(99,15,128,.22);
+    }
+
+    .counter strong {
+      display: block;
+      font-size: 17px;
+      line-height: 1.1;
+    }
+
+    .counter span {
+      display: block;
+      margin-top: 3px;
+      font-size: 10px;
+      color: rgba(255,255,255,.78);
+    }
+
+    .event-body {
+      padding-left: 96px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .event-body h3,
+    .friend-card h3,
+    .profile-card h3 {
+      margin: 0;
+      color: var(--dark);
+      line-height: 1.3;
+    }
+
+    .event-body p,
+    .friend-card p,
+    .profile-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      direction: rtl;
+    }
+
+    .day {
+      height: 31px;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .day.active {
+      background: var(--main);
+      color: #fff;
+    }
+
+    .friend-card {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 62px 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--main), var(--dark));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .access {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--main);
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .profile-card {
+      padding: 16px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .profile-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 26px;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(#fff,#fff) padding-box,
+        linear-gradient(135deg, var(--main), #ffd7e6) border-box;
+      border: 3px solid transparent;
+      color: var(--main);
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    .settings-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .settings-card {
+      overflow: hidden;
+    }
+
+    .settings-row {
+      min-height: 76px;
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(99,15,128,.1);
+    }
+
+    .settings-row:last-child { border-bottom: 0; }
+
+    .settings-icon {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      color: var(--main);
+      font-size: 25px;
+    }
+
+    .settings-text strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 18px;
+    }
+
+    .settings-text span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .arrow {
+      color: #8f7c96;
+      font-size: 32px;
+    }
+
+    .danger .settings-icon,
+    .danger strong {
+      color: var(--danger);
+    }
+
+    .toggle {
+      width: 58px;
+      height: 34px;
+      border-radius: 999px;
+      background: #e8e1ea;
+      padding: 4px;
+    }
+
+    .toggle::before {
+      content: "";
+      display: block;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,.16);
+    }
+
+    .fab {
+      position: fixed;
+      left: max(18px, calc((100vw - 430px) / 2 + 18px));
+      bottom: calc(var(--nav-height) + 16px);
+      z-index: 20;
+      width: 68px;
+      height: 68px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--main);
+      color: #fff;
+      font-size: 31px;
+      box-shadow: 0 18px 28px rgba(99,15,128,.24);
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      inset-inline: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-inner {
+      width: min(100%, 430px);
+      height: var(--nav-height);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      padding: 8px 12px 10px;
+      border-radius: 28px 28px 0 0;
+      background: rgba(255,247,251,.95);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(99,15,128,.1);
+      border-bottom: 0;
+      box-shadow: 0 -16px 26px rgba(99,15,128,.1);
+    }
+
+    .nav-inner button {
+      border: 0;
+      border-radius: 18px;
+      background: transparent;
+      color: rgba(36,24,41,.46);
+      display: grid;
+      place-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .nav-inner b {
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .nav-inner button.active {
+      color: var(--main);
+      background: rgba(99,15,128,.08);
+    }
+
+    @media (max-width: 380px) {
+      .spotify-box,
+      .friend-card,
+      .profile-card {
+        grid-template-columns: 1fr;
+      }
+
+      .event-body {
+        padding-left: 0;
+        padding-top: 86px;
+      }
+
+      .logo strong {
+        font-size: 40px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <main id="mainScroll">
+      <header class="topbar">
+        <button class="icon-btn">☰</button>
+        <div class="logo">
+          <strong>wag</strong>
+          <span>memories</span>
+        </div>
+        <button class="icon-btn">▧</button>
+      </header>
+
+      <section class="page active" id="page-memories">
+        <div class="section-head">
+          <div>
+            <h2>الذكريات</h2>
+          </div>
+        </div>
+        <div class="list" id="memoriesList"></div>
+      </section>
+
+      <section class="page" id="page-events">
+        <div class="section-head">
+          <div>
+            <h2>المناسبات</h2>
+          </div>
+        </div>
+        <div class="list" id="eventsList"></div>
+      </section>
+
+      <section class="page" id="page-friends">
+        <div class="section-head">
+          <div>
+            <h2>الأصدقاء</h2>
+          </div>
+        </div>
+        <div class="list" id="friendsList"></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="section-head">
+          <div>
+            <h2>الإعدادات</h2>
+          </div>
+        </div>
+
+
+        <div class="settings-list">
+          <div class="settings-card">
+            <div class="settings-row">
+              <span class="settings-icon">♙</span>
+              <div class="settings-text">
+                <strong>الملف الشخصي</strong>
+                <span>الأسماء، صورة الحساب، حالة المساحة</span>
+              </div>
+              <span class="arrow">‹</span>
+            </div>
+          </div>
+
+
+          <div class="settings-card">
+            <div class="settings-row">
+              <span class="settings-icon">☾</span>
+              <div class="settings-text">
+                <strong>الوضع الداكن</strong>
+                <span>غير مفعل في النسخة الأولية</span>
+              </div>
+              <span class="toggle"></span>
+            </div>
+
+            <div class="settings-row">
+              <span class="settings-icon">☷</span>
+              <div class="settings-text">
+                <strong>التخصيص</strong>
+                <span>الإشعارات · الألوان · المؤثرات · اللغة</span>
+              </div>
+              <span class="arrow">‹</span>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-row">
+              <span class="settings-icon">▣</span>
+              <div class="settings-text">
+                <strong>الأمان</strong>
+                <span>الرمز السري · البصمة · قفل السلسلة</span>
+              </div>
+              <span class="arrow">‹</span>
+            </div>
+
+            <div class="settings-row">
+              <span class="settings-icon">▦</span>
+              <div class="settings-text">
+                <strong>عن القطعة</strong>
+                <span>معلومات السلسلة · المساحة · التصدير</span>
+              </div>
+              <span class="arrow">‹</span>
+            </div>
+          </div>
+
+            <div class="settings-row danger">
+              <span class="settings-icon">⌫</span>
+              <div class="settings-text">
+                <strong>حذف بياناتي</strong>
+                <span>مسح الذكريات أو حذف الحساب</span>
+              </div>
+            </div>
+
+            <div class="settings-row danger">
+              <span class="settings-icon">↪</span>
+              <div class="settings-text">
+                <strong>تسجيل الخروج</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <button class="fab">＋</button>
+
+    <nav class="bottom-nav">
+      <div class="nav-inner">
+        <button class="nav-btn active" data-page="memories">
+          <b>⌂</b>
+          <span>الذكريات</span>
+        </button>
+        <button class="nav-btn" data-page="events">
+          <b>▦</b>
+          <span>المناسبات</span>
+        </button>
+        <button class="nav-btn" data-page="friends">
+          <b>♙</b>
+          <span>الأصدقاء</span>
+        </button>
+        <button class="nav-btn" data-page="settings">
+          <b>⚙</b>
+          <span>الإعدادات</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const friends = [
+      {
+        name: "My Wife",
+        role: "  ",
+        initials: "MW",
+        access: "تشاهد وتضيف"
+      },
+      {
+        name: "Me",
+        role: "",
+        initials: "ME",
+        access: "تشاهد وتضيف"
+      }
+    ];
+
+    const memories = [
+      {
+        type: "spotify",
+        date: "2026-06-29",
+        tag: "أغنية",
+        title: "",
+        description: "مكان بطاقة Spotify. تقدر لاحقا تحط رابط embed أو تستخدم Spotify API.",
+        songTitle: "اسم الاغنية",
+        artist: "اسم الفنان",
+        spotifyEmbedUrl: ""
+      },
+      {
+        type: "video",
+        date: "2026-06-24",
+        tag: "مقطع",
+        title: "مقطع صغير من يومنا",
+        description: "مكان الفيديو. استبدل videoUrl برابط mp4 أو ملف محلي لاحقا.",
+        videoUrl: "",
+        posterUrl: ""
+      },
+      {
+        type: "photos",
+        date: "2026-06-18",
+        tag: "صور",
+        title: "صور من آخر ذكرى",
+        description: "مكان الصور. ضع روابط الصور داخل imageUrls وستظهر تلقائيا.",
+        imageUrls: []
+      }
+    ];
+
+    const events = [
+      {
+        date: "2026-06-29",
+        title: "ذكرى هذا اليوم",
+        label: "في هذا اليوم",
+        days: "1,825 يوم",
+        since: "منذ 5 سنوات",
+        note: "حدث خاص يظهر في التقويم مع عداد الأيام في الزاوية.",
+        markedDays: [3, 4, 5]
+      },
+      {
+        date: "2026-06-01",
+        title: "ذكرى هذا الشهر",
+        label: "هذا الشهر",
+        days: "2,555 يوم",
+        since: "منذ 7 سنوات",
+        note: "حدث ثاني مرتب مع المناسبات بنفس أسلوب الذكريات.",
+        markedDays: [9, 10, 11]
+      }
+    ];
+
+    const formatDate = (date) => {
+      return new Intl.DateTimeFormat("ar-SA", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(new Date(date + "T00:00:00"));
+    };
+
+    const safe = (text) => String(text).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char]));
+
+    function renderMemoryMedia(memory) {
+      if (memory.type === "spotify") {
+        if (memory.spotifyEmbedUrl) {
+          return `
+            <iframe
+              style="border-radius:22px;width:100%;height:152px;border:0"
+              src="${safe(memory.spotifyEmbedUrl)}"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy">
+            </iframe>
+          `;
+        }
+
+        return `
+          <div class="spotify-box">
+            <div class="album">♪</div>
+            <div class="song-info">
+              <span>Spotify API</span>
+              <div>
+                <h3>${safe(memory.songTitle)}</h3>
+                <p>${safe(memory.artist)}</p>
+              </div>
+              <div class="song-row">
+                <span>Preview</span>
+                <span class="play-btn">▶</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (memory.type === "video") {
+        if (memory.videoUrl) {
+          return `
+            <video
+              style="width:100%;border-radius:22px;background:#241829"
+              src="${safe(memory.videoUrl)}"
+              poster="${safe(memory.posterUrl || "")}"
+              muted
+              playsinline>
+            </video>
+          `;
+        }
+
+        return `
+          <div class="video-box">
+            <div class="video-play">
+              <span>▶</span>
+            </div>
+          </div>
+        `;
+      }
+
+      const images = memory.imageUrls || [];
+
+      if (images.length) {
+        const first = safe(images[0]);
+        const second = safe(images[1] || images[0]);
+        const third = safe(images[2] || images[1] || images[0]);
+
+        return `
+          <div class="photo-grid">
+            <img class="photo big" src="${first}" alt="${safe(memory.title)}">
+            <div class="photo-stack">
+              <img class="photo" src="${second}" alt="${safe(memory.title)}">
+              <img class="photo" src="${third}" alt="${safe(memory.title)}">
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="photo-grid">
+          <div class="photo big" data-label="PHOTO 01"></div>
+          <div class="photo-stack">
+            <div class="photo" data-label="PHOTO 02"></div>
+            <div class="photo" data-label="PHOTO 03"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMemories() {
+      const list = document.getElementById("memoriesList");
+
+      list.innerHTML = [...memories]
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .map(memory => `
+          <article class="memory-card">
+            <div class="memory-inner">
+              <div class="memory-meta">
+                <span class="chip">${safe(memory.tag)}</span>
+                <span class="memory-date">${formatDate(memory.date)}</span>
+              </div>
+
+              ${renderMemoryMedia(memory)}
+
+              <div>
+                <h3 class="memory-title">${safe(memory.title)}</h3>
+                <p class="memory-text">${safe(memory.description)}</p>
+              </div>
+            </div>
+          </article>
+        `)
+        .join("");
+    }
+
+    function renderEvents() {
+      const list = document.getElementById("eventsList");
+
+      list.innerHTML = [...events]
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .map(event => {
+          const days = Array.from({ length: 14 }, (_, index) => {
+            const day = index + 1;
+            const active = event.markedDays.includes(day) ? "active" : "";
+            return `<span class="day ${active}">${day}</span>`;
+          }).join("");
+
+          return `
+            <article class="event-card">
+              <div class="counter">
+                <div>
+                  <strong>${safe(event.days)}</strong>
+                  <span>${safe(event.since)}</span>
+                </div>
+              </div>
+
+              <div class="event-body">
+                <span class="chip">${safe(event.label)}</span>
+                <div>
+                  <h3>${safe(event.title)}</h3>
+                  <p>${safe(event.note)}</p>
+                </div>
+                <div class="calendar">${days}</div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderFriends() {
+      const list = document.getElementById("friendsList");
+
+      list.innerHTML = friends.map(friend => `
+        <article class="friend-card">
+          <div class="avatar">${safe(friend.initials)}</div>
+          <div>
+            <h3>${safe(friend.name)}</h3>
+            <p>${safe(friend.role)}</p>
+          </div>
+          <span class="access">${safe(friend.access)}</span>
+        </article>
+      `).join("");
+    }
+
+    function openPage(pageName) {
+      document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(button => {
+        button.classList.remove("active");
+      });
+
+      document.getElementById(`page-${pageName}`).classList.add("active");
+      document.querySelector(`[data-page="${pageName}"]`).classList.add("active");
+
+      document.getElementById("mainScroll").scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        openPage(button.dataset.page);
+      });
+    });
+
+    renderMemories();
+    renderEvents();
+    renderFriends();
+  </script>
+</body>
+</html>
